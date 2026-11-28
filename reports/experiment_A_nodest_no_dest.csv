@@ -1,0 +1,2 @@
+experiment,features,model,seed,threshold,fit_seconds,val_recall,val_fpr,test_recall,test_fpr,test_precision,test_precision_at_train_prev,test_pr_auc,test_roc_auc,tp,fp,fn,tn
+A_nodest,no_dest,lr,42,0.014518200224397045,14.8,0.9967845659163987,9.989807274764966e-05,0.992,0.00011169269883309254,0.9680826636050517,0.8833820004848738,0.9964131903528933,0.9974755948853347,4216,139,34,1244347

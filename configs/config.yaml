@@ -1,0 +1,34 @@
+# Single source of truth for paths, split, and constraints.
+paths:
+  raw_csv: data/raw/PS_20174392719_1491204439457_log.csv   # PaySim file name from Kaggle
+  parquet: data/processed/paysim.parquet
+  dev_parquet: data/processed/paysim_dev.parquet
+  models_dir: models
+  reports_dir: reports
+
+split:            # chronological, by PaySim `step` (1 step = 1 hour)
+  train_end_step: 240
+  val_end_step: 355       # validation = 241..355, test = >355
+  test_slice_step: 500    # report test results separately for steps <= 500 and > 500 (late regime)
+
+dev_sample:       # small, fast subset for development only
+  legit_fraction: 0.05    # keep ALL fraud rows + this fraction of legit rows
+
+constraints:
+  fpr_cap: 0.0001         # headline cap (0.01%): where the models actually differ (validation only)
+  fpr_caps: [0.005, 0.001, 0.0005, 0.0001, 0.00005, 0.00001]   # also report recall at these caps
+  recall_targets: [0.99, 0.995, 0.999]   # and false positives needed to reach these recalls
+
+models:           # hyperparameters kept modest so full-data runs finish on a laptop
+  lr:   {max_iter: 2000, tol: 1.0e-8}   # tight tolerance; the default stopped too early (scripts/check_lr.py)
+  dt:   {max_depth: 12, min_samples_leaf: 5}
+  rf:   {n_estimators: 100, max_depth: 16, min_samples_leaf: 5}
+  xgb:  {n_estimators: 300, max_depth: 6, learning_rate: 0.1}
+  lgbm: {n_estimators: 300, num_leaves: 63, learning_rate: 0.1, min_child_weight: 1.0, max_delta_step: 1.0}   # chosen on validation (scripts/check_lgbm.py)
+
+hardneg:          # hard-negative training (scripts/run_final_hardneg.py); weight 1.0 = no-op baseline
+  weights: [1, 5, 20, 100, 500]   # candidate weights; chosen on VALIDATION only (Experiment F chose 20)
+  mine_fpr: 0.001                 # out-of-fold FPR defining a hard negative
+  folds: 4                        # contiguous time blocks for out-of-fold scoring
+
+seed: 42

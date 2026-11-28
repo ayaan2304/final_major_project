@@ -1,0 +1,47 @@
+{
+  "feature_set": "plus",
+  "selection_seed": 42,
+  "caps": [
+    1e-05,
+    5e-05,
+    0.0001,
+    0.0005,
+    0.001
+  ],
+  "levels": [
+    1.0,
+    0.1,
+    0.03
+  ],
+  "gate": true,
+  "allowed_types": [
+    "CASH_OUT",
+    "TRANSFER"
+  ],
+  "single": {
+    "model": "rf",
+    "strategy": "sqrtw",
+    "mean_lfr": 0.9998392282958198,
+    "min_lfr": 0.9995176848874598
+  },
+  "ensemble": {
+    "members": [
+      {
+        "model": "rf",
+        "strategy": "sqrtw"
+      },
+      {
+        "model": "xgb",
+        "strategy": "plain"
+      }
+    ],
+    "aggregator": "weighted_logit",
+    "weights": [
+      0.8,
+      0.2
+    ],
+    "mean_lfr": 1.0,
+    "min_lfr": 1.0,
+    "candidates_tied_with_winner": 2
+  }
+}
