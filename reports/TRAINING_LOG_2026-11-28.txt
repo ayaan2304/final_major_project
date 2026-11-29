@@ -1,0 +1,46 @@
+=== IAFD TRAINING LOG — 2026-11-28 ===
+Started: 2026-11-28 15:28:56 UTC / 2026-11-28 15:28:56 UTC
+Host: 4 CPUs, 7.7Gi RAM, 563Mi available at start
+Data: ~/workspace/iafd-improved/data/raw/PS_20174392719_1491204439457_log.csv (471 MB, 6,362,620 rows)
+final_selection.json: EXISTS and valid — RF(sqrtw) + XGB(plain), weighted_logit [0.8, 0.2], gate TRANSFER/CASH_OUT — SKIPPING final_select.py per task instructions
+
+--- STEP 1: prepare_data.py — start 2026-11-28 15:28:58 UTC
+Converting /home/hatch/workspace/iafd-improved/data/raw/PS_20174392719_1491204439457_log.csv -> /home/hatch/workspace/iafd-improved/data/processed/paysim.parquet (chunked)...
+  rows written: 6,362,620
+  train rows=3,190,681 fraud=2,719 rate=0.0852% steps=(1, 240)
+  val   rows=1,923,203 fraud=1,244 rate=0.0647% steps=(241, 355)
+  test  rows=1,248,736 fraud=4,250 rate=0.3403% steps=(356, 743)
+Dev sample: 325,933 rows -> /home/hatch/workspace/iafd-improved/data/processed/paysim_dev.parquet
+--- STEP 1: prepare_data.py — exit 0 at 2026-11-28 15:29:31 UTC
+total 257M
+-rw-rw---- 1 root nogroup 243M Nov 28 15:29 paysim.parquet
+-rw-rw---- 1 root nogroup  14M Nov 28 15:29 paysim_dev.parquet
+--- STEP 3: run_final_hardneg.py — start 2026-11-28 15:29:36 UTC (weights 1 5 20 100 500, validation-only choice)
+Mem at start: total 7.7Gi used 5.8Gi free 1.4Gi avail 2.0Gi
+Split: {'train': {'rows': 3190681, 'fraud': 2719, 'fraud_rate': 0.0008521691764234657, 'steps': (1, 240)}, 'val': {'rows': 1923203, 'fraud': 1244, 'fraud_rate': 0.0006468375933273814, 'steps': (241, 355)}, 'test': {'rows': 1248736, 'fraud': 4250, 'fraud_rate': 0.0034034415601055788, 'steps': (356, 743)}}
+Final ensemble: rf(sqrtw)+xgb(plain) [weighted_logit [0.8, 0.2]] on 'plus' | final single: rf (sqrtw) | type gating=ON ['CASH_OUT', 'TRANSFER'] | headline cap=0.0100% | candidate weights=[1.0, 5.0, 20.0, 100.0, 500.0] | mining OOF FPR=0.100% | folds=4
+
+  hard negatives mined for rf: 1,395 of 1,398,317 gated train rows (OOF score 0.0081..0.2706) (787s)
+  hard negatives mined for xgb: 1,393 of 1,398,317 gated train rows (OOF score 0.0014..0.3555) (124s)
+
+VALIDATION (used to choose the weight):
+  w=     1: ensemble val recall@cap=1.0000 val fp= 192 val PR-AUC=1.0000 | single val recall@cap=1.0000 val fp= 153 (391s)
+  w=     5: ensemble val recall@cap=1.0000 val fp= 192 val PR-AUC=1.0000 | single val recall@cap=1.0000 val fp= 190 (391s)
+  w=    20: ensemble val recall@cap=1.0000 val fp= 182 val PR-AUC=1.0000 | single val recall@cap=1.0000 val fp=  79 (389s)
+  w=   100: ensemble val recall@cap=1.0000 val fp= 183 val PR-AUC=1.0000 | single val recall@cap=1.0000 val fp=  25 (359s)
+  w=   500: ensemble val recall@cap=1.0000 val fp= 190 val PR-AUC=1.0000 | single val recall@cap=1.0000 val fp= 159 (307s)
+
+Chosen hard-negative weight (by validation): ensemble w=20, single w=100
+
+TEST at FPR cap 0.0100% (threshold chosen on validation): baseline vs chosen weight
+               setting  ensemble_test_recall  ensemble_test_fp  single_test_recall  single_test_fp
+        w=1 (baseline)                   1.0              64.0                 1.0            40.0
+ensemble w=20 (chosen)                   1.0              22.0                 1.0             6.0
+ single w=100 (chosen)                   1.0               8.0                 1.0             1.0
+
+Saved reports/final_hardneg_grid.csv, _selected.csv, _selection.json and models/final_ensemble_hardneg.joblib, models/final_single_hardneg.joblib
+--- STEP 3: run_final_hardneg.py — exit 0 at 2026-11-28 16:15:43 UTC
+--- STEP 4: final_evaluate.py --hardneg-weight 20 --paper-from-csv (paper rows reused verbatim from original repo run; originals backed up as *_ORIGINAL_w1.*) — start 2026-11-28 16:16:20 UTC
+Split: {'train': {'rows': 3190681, 'fraud': 2719, 'fraud_rate': 0.0008521691764234657, 'steps': (1, 240)}, 'val': {'rows': 1923203, 'fraud': 1244, 'fraud_rate': 0.0006468375933273814, 'steps': (241, 355)}, 'test': {'rows': 1248736, 'fraud': 4250, 'fraud_rate': 0.0034034415601055788, 'steps': (356, 743)}}
+Final ensemble: rf(sqrtw)+xgb(plain) [weighted_logit [0.8, 0.2]] on 'plus' | final single: rf (sqrtw) | type gating=ON ['CASH_OUT', 'TRANSFER'] | alert cost=10000 | seeds=3 | hard-negative weight=20
+

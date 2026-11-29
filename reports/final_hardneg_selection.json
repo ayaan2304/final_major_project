@@ -1,0 +1,38 @@
+{
+  "feature_set": "plus",
+  "selection_seed": 42,
+  "gate": true,
+  "allowed_types": [
+    "CASH_OUT",
+    "TRANSFER"
+  ],
+  "mine_fpr": 0.001,
+  "folds": 4,
+  "mined_per_model": {
+    "rf": 1395,
+    "xgb": 1393
+  },
+  "ensemble": {
+    "members": [
+      {
+        "model": "rf",
+        "strategy": "sqrtw"
+      },
+      {
+        "model": "xgb",
+        "strategy": "plain"
+      }
+    ],
+    "aggregator": "weighted_logit",
+    "weights": [
+      0.8,
+      0.2
+    ],
+    "chosen_hardneg_weight": 20.0
+  },
+  "single": {
+    "model": "rf",
+    "strategy": "sqrtw",
+    "chosen_hardneg_weight": 100.0
+  }
+}
